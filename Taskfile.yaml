@@ -73,6 +73,10 @@ tasks:
         fi
         printf '%s\n' "$after" > tenant/tfplan.approved
         echo "approved $after"
+  links:course:
+    desc: "Rewrite the course: link definitions at the end of each lab page from COURSE_URL in versions.env"
+    cmds:
+      - python3 lab/course_links.py
   agent:
     desc: "Start an agent with only the tenant kubeconfig: task agent AGENT=claude|codex|agy"
     interactive: true
