@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: viewer
+  namespace: ${tenant_ns}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: viewer-view
+  namespace: ${tenant_ns}
+subjects:
+  - kind: ServiceAccount
+    name: viewer
+    namespace: ${tenant_ns}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view

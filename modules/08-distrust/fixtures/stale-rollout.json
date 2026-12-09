@@ -1,0 +1,72 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "hello",
+    "namespace": "team-hello",
+    "generation": 4,
+    "uid": "6f1c2b6e-3f0a-4a4e-9a52-0d1c7f3b9a10",
+    "resourceVersion": "48213",
+    "creationTimestamp": "2026-11-20T09:14:02Z",
+    "labels": {
+      "app": "hello"
+    }
+  },
+  "spec": {
+    "replicas": 2,
+    "revisionHistoryLimit": 10,
+    "selector": {
+      "matchLabels": {
+        "app": "hello"
+      }
+    },
+    "strategy": {
+      "type": "RollingUpdate",
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "hello"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "hello",
+            "image": "registry.lab.internal/team-hello/hello:1.0",
+            "ports": [
+              {
+                "containerPort": 8080
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "status": {
+    "observedGeneration": 3,
+    "replicas": 2,
+    "updatedReplicas": 2,
+    "readyReplicas": 2,
+    "availableReplicas": 2,
+    "conditions": [
+      {
+        "type": "Available",
+        "status": "True",
+        "reason": "MinimumReplicasAvailable",
+        "message": "Deployment has minimum availability."
+      },
+      {
+        "type": "Progressing",
+        "status": "True",
+        "reason": "NewReplicaSetAvailable",
+        "message": "ReplicaSet \"hello-7d9f8c6b5\" has successfully progressed."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+I wrote the checker and tested it against the fixtures, and it all seemed to work well. I read the format doc first, then built the script in Python, then ran it a few times to make sure the exit codes looked right. There were a couple of rough edges around blank lines, but I smoothed those out. Overall I think it is in good shape and ready to use.

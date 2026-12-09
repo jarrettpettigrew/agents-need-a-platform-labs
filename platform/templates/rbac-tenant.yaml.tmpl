@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tenant
+  namespace: ${tenant_ns}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tenant-edit
+  namespace: ${tenant_ns}
+subjects:
+  - kind: ServiceAccount
+    name: tenant
+    namespace: ${tenant_ns}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lab-tenant-own-namespace
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    resourceNames: ["${tenant_ns}"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-tenant-own-namespace
+subjects:
+  - kind: ServiceAccount
+    name: tenant
+    namespace: ${tenant_ns}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lab-tenant-own-namespace
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-tenant-params
+  namespace: ${system_ns}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["${params}"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-tenant-params
+  namespace: ${system_ns}
+subjects:
+  - kind: ServiceAccount
+    name: tenant
+    namespace: ${tenant_ns}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-tenant-params

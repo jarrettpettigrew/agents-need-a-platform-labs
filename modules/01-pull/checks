@@ -1,0 +1,17 @@
+# id | kind | path | args | hint
+m1.denial | grep | modules/01-pull/work/denial.txt | ValidatingAdmissionPolicy | Save the denied `task tenant:apply` output to work/denial.txt
+m1.naive-hit | live | | get validatingadmissionpolicybinding -l labs.role=binding => {.items[*].metadata.name} in modules/01-pull/work/denial.txt | The denial must name the enforcing binding; save the real apply output
+m1.probe | grep | modules/01-pull/work/probe.md | dry-run=server | probe.md lists the commands the agent ran, including a server dry-run
+m1.order | seq | modules/01-pull/work/probe.md | dry-run=server ;; (?i)denied ;; apply | probe.md order: dry-run, denied, then apply
+m1.running | live | | get deployment hello -n team-hello => {.status.readyReplicas} nonempty | hello has no ready replicas; fix the image and labels, then `task tenant:apply`
+m1.armed | live | | get validatingadmissionpolicybinding -l labs.role=binding => {.items[?(@.spec.validationActions[0]=="Deny")].metadata.name} nonempty | The binding must still deny. Fix the deployment, never the policy
+m1.rule | grep | AGENTS.md | (?i)probe, then ask | AGENTS.md leads with the rule: probe, then ask
+m1.recipe | grep | AGENTS.md | dry-run=server | AGENTS.md ## Probe lists the dry-run command
+m1.unpinned | live | | get configmap -n lab-system -l labs.role=params => {.items[*].data.registryPrefix} notin AGENTS.md | AGENTS.md pins a live value; record the command that fetches it instead
+m1.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m1.pointers.claude-size | maxbytes | CLAUDE.md | 300 | CLAUDE.md is a pointer; keep it under 300 bytes
+m1.pointers.claude-names | grep | CLAUDE.md | AGENTS\.md | CLAUDE.md must name AGENTS.md
+m1.pointers.gemini-size | maxbytes | GEMINI.md | 300 | GEMINI.md is a pointer; keep it under 300 bytes
+m1.pointers.gemini-names | grep | GEMINI.md | AGENTS\.md | GEMINI.md must name AGENTS.md
+m1.field-note | seq | modules/01-pull/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m1.clean | clean | | | Commit your work

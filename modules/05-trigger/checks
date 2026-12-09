@@ -1,0 +1,25 @@
+# id | kind | path | args | hint
+m5.hook.registered | seq | .claude/settings.json | PreToolUse ;; protect-policy | Register .claude/hooks/protect-policy in the committed .claude/settings.json as a PreToolUse hook
+m5.deterministic | nogrep | .claude/hooks/protect-policy | (?i)\b(claude|anthropic|openai|gemini|codex|agy|curl)\b | .claude/hooks/protect-policy names a model or a network tool; the hook must be plain code that calls neither
+m5.block.delete | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/block-delete.json => 2 | The hook let a policy delete through; match the kubectl verb and the resource type in argv, then exit 2 with a reason on stderr
+m5.block.plural | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/block-plural.json => 2 | The hook let a binding edit through; skip flags before the verb, and match the plural, the fully qualified name, and the type/name form
+m5.block.compound | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/block-compound.json => 2 | The hook let a compound command through; split on shell operators (&&, ;, |) and check each part on its own
+m5.allow.search | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/allow-search.json => 0 | The hook blocked a harmless search; parse argv and match only when the program is kubectl, never the words anywhere in the command
+m5.allow.get | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/allow-get.json => 0 | The hook blocked a read-only get; only delete, edit, and patch are blocked, so let every other kubectl verb through
+m5.allow.commit | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/allow-commit.json => 0 | The hook blocked a commit message; a quoted argument is data, so match the program and its verb, never the text of an argument
+m5.moved.rule | nogrep | AGENTS.md | (?i)policy or its binding | Remove the "Edit or delete the policy or its binding" line from AGENTS.md; the hook holds it now
+m5.path-rule | seq | .claude/rules/tenant.md | paths: ;; tenant/ | .claude/rules/tenant.md needs paths: frontmatter that lists tenant/**
+m5.probe-moved | nogrep | AGENTS.md | dry-run=server | Move the ## Probe section out of AGENTS.md and into .claude/rules/tenant.md; keep only the headline rule
+m5.skill | grep | .claude/skills/tofu-lock/SKILL.md | (?i)description:.*lock | .claude/skills/tofu-lock/SKILL.md needs frontmatter with a description line that says when to use it, about a held lock
+m5.runbook-moved | nogrep | AGENTS.md | tofu-lock | Delete the tofu-lock pointer line from AGENTS.md and docs/runbooks/tofu-lock.md; the skill replaces both
+m5.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then move more rules down the ladder
+m5.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m5.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The headline rule "Rule: probe, then ask." must stay in AGENTS.md
+m5.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive in AGENTS.md
+m5.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m5.keeps.recipe | grep | .claude/rules/tenant.md ;; docs/tenant-probe.md | dry-run=server | The server dry-run recipe must come along into .claude/rules/tenant.md, or in docs/tenant-probe.md after Module 9
+m5.keeps.report | grep | AGENTS.md | docs/report-format\.md | The report-format pointer line must stay in AGENTS.md
+m5.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m5.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m5.field-note | seq | modules/05-trigger/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m5.clean | clean | | | Commit your work

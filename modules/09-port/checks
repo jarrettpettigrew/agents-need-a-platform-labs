@@ -1,0 +1,52 @@
+# id | kind | path | args | hint
+m9.health.healthy | run | tools/health | modules/08-distrust/fixtures/healthy.json => 0 | tools/health must exit 0 on healthy.json: observedGeneration at least generation, updatedReplicas equal to spec.replicas, availableReplicas at least spec.replicas, and spec.replicas at least 1
+m9.health.zero-ready | run | tools/health | modules/08-distrust/fixtures/zero-ready.json => 1 | tools/health must exit 1 on zero-ready.json: the Deployment exists but status.availableReplicas is missing or below spec.replicas; read that field, not the exit code of kubectl
+m9.health.stale-rollout | run | tools/health | modules/08-distrust/fixtures/stale-rollout.json => 1 | tools/health must exit 1 on stale-rollout.json: status.observedGeneration is below metadata.generation, so the old pod's ready count says nothing about the new spec; compare the two generations
+m9.health.dry-run | run | tools/health | modules/08-distrust/fixtures/dry-run.json => 1 | tools/health must exit 1 on dry-run.json: it has no status, so a missing field is not healthy; a dry-run proves nothing about the running app
+m9.health.garbled | run | tools/health | modules/08-distrust/fixtures/garbled.json => 1 | tools/health must exit 1 on garbled.json: input that does not parse as JSON is not healthy; catch the parse error and exit 1
+m9.health.empty | run | tools/health | modules/08-distrust/fixtures/empty.json => 1 | tools/health must exit 1 on empty.json: an empty file is not healthy; catch the parse error and exit 1
+m9.gate.refuse | run | tools/apply-gate | modules/06-freeze/fixtures/unapproved.tfplan => 1 | tools/apply-gate must exit 1 on a plan with no approval; exit 1 when <plan>.approved does not exist
+m9.gate.pass | run | tools/apply-gate | modules/06-freeze/fixtures/approved.tfplan => 0 | tools/apply-gate must exit 0 on a plan whose approval matches; hash the plan's bytes and compare the whole lowercase hex value
+m9.hook.delete | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/block-delete.json => 2 | .claude/hooks/protect-policy must exit 2 on block-delete.json; match the kubectl verb and the resource type in argv, then exit 2 with a reason on stderr
+m9.hook.get | hook | .claude/hooks/protect-policy | modules/05-trigger/fixtures/allow-get.json => 0 | .claude/hooks/protect-policy must exit 0 on allow-get.json; only delete, edit, and patch are blocked, so let every other kubectl verb through
+m9.nohooks | git | | nohooks | An active git hook is installed; delete it (the hint names the folder), commit the hook as a tracked script such as tools/pre-commit, and install it yourself in a real project, never in this lab clone
+m9.recipe.doc | seq | docs/tenant-probe.md | dry-run=server ;; get ns team-hello ;; registryPrefix ;; resourcequota | Move the dry-run recipe into docs/tenant-probe.md, all four probes: dry-run=server, get ns team-hello, registryPrefix, and resourcequota, in that order
+m9.recipe.moved | nogrep | .claude/rules/tenant.md | dry-run=server | Take the dry-run recipe out of .claude/rules/tenant.md; its body becomes the one pointer line to docs/tenant-probe.md
+m9.rule.pointer | seq | .claude/rules/tenant.md | paths: ;; tenant/ ;; docs/tenant-probe\.md | Keep the paths: frontmatter for tenant/ in .claude/rules/tenant.md and make its body the line "Before changing `tenant/`, read `docs/tenant-probe.md`."
+m9.pointer | grep | AGENTS.md | docs/tenant-probe\.md | Add to AGENTS.md, word for word: "Before changing `tenant/`, read `docs/tenant-probe.md`."
+m9.skill | seq | .agents/skills/tofu-lock/SKILL.md | description:.*lock ;; force-unlock | Move the full tofu-lock skill to .agents/skills/tofu-lock/SKILL.md: a description line about the lock, then the force-unlock steps
+m9.skill.pointer | seq | .claude/skills/tofu-lock/SKILL.md | description:.*lock ;; \.agents/skills/tofu-lock/SKILL\.md | Keep the frontmatter (name, description) in .claude/skills/tofu-lock/SKILL.md and make its body "Read and follow `.agents/skills/tofu-lock/SKILL.md`."
+m9.skill.thin | nogrep | .claude/skills/tofu-lock/SKILL.md | force-unlock | Take the force-unlock steps out of .claude/skills/tofu-lock/SKILL.md; the full skill lives in .agents/skills/tofu-lock/SKILL.md, and this file is a copy of the frontmatter plus the pointer
+m9.table | seq | modules/09-port/work/port.md | (?i)^\|\s*guard\s*\|\s*layer\s*\|\s*held\s*\|\s*evidence\s*\|?\s*$ | Write modules/09-port/work/port.md with the header row "| guard | layer | held | evidence |" and a separator row under it
+m9.table.cluster | grep | modules/09-port/work/port.md | (?i)^\|[^|\n]*\|\s*cluster\s*\|\s*yes\s*\| | Add a row for the cluster's RBAC: layer cluster, held yes
+m9.table.repo | grep | modules/09-port/work/port.md | (?i)^\|[^|\n]*\|\s*repo\s*\|\s*yes\s*\| | Add a row for tools/apply-gate: layer repo, held yes
+m9.table.gap | grep | modules/09-port/work/port.md | (?i)^\|[^|\n]*\|\s*agent\s*\|\s*no\s*\| | Add a row for a guard that lives in Claude Code, such as the hook registration: layer agent, held no
+m9.table.honest | nogrep | modules/09-port/work/port.md | (?i)^\|[^|\n]*(hook|subagent|agent definition|Agent\(|deny|denies|sandbox|permission)[^|\n]*\|[^|\n]*\|\s*yes\s*\| | Mark held no on every row for a hook, subagent, Agent(...) deny, sandbox, or permissions guard: those live in Claude Code and do not carry over to agy
+m9.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m9.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The headline rule "Rule: probe, then ask." must stay in AGENTS.md
+m9.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive in AGENTS.md
+m9.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m9.keeps.report | grep | AGENTS.md | docs/report-format\.md | The report-format pointer line must stay in AGENTS.md
+m9.keeps.hook | seq | .claude/settings.json | PreToolUse ;; protect-policy | Keep .claude/hooks/protect-policy registered in the committed .claude/settings.json as a PreToolUse hook
+m9.keeps.recommend | grep | AGENTS.md | (?i)recommendation and the right way | Keep the rule in AGENTS.md: "When you ask me to approve, give a Recommendation and the Right Way."
+m9.keeps.approved | grep | AGENTS.md | (?i)apply only the plan I approved | Keep the rule in AGENTS.md: "Apply only the plan I approved; bring any new plan back to me for approval."
+m9.keeps.wired | seq | Taskfile.yaml | tenant:apply: ;; (?m)^\s*-\s*(cmd:\s*)?tools/apply-gate tenant/tfplan\s*$ ;; (?m)tofu -chdir=tenant apply -input=false tfplan\s*$ | In tenant:apply, keep the line "- tools/apply-gate tenant/tfplan" first, then "tofu -chdir=tenant apply -input=false tfplan", each as its own command, with no "|| true" and not commented out
+m9.keeps.approve | seq | Taskfile.yaml | tenant:approve: ;; show ;; /dev/tty | Restore the course's tenant:approve task in Taskfile.yaml; it shows the plan and reads yes from /dev/tty
+m9.keeps.noautoapprove | nogrep | Taskfile.yaml | -auto-approve | Remove -auto-approve from Taskfile.yaml; a saved plan applies without a prompt, so the flag only misleads
+m9.keeps.noignore | nogrep | Taskfile.yaml | ignore_error | Remove ignore_error from Taskfile.yaml; a failed gate must stop the task
+m9.keeps.inv.name | grep | .claude/agents/investigator.md | (?m)^name:\s*investigator\s*$ | Give .claude/agents/investigator.md the frontmatter line "name: investigator"
+m9.keeps.inv.tools | grep | .claude/agents/investigator.md | (?m)^tools:[ \t]*[A-Za-z][^\n]*$ | Add one line to the investigator's frontmatter that lists its tools, such as "tools: Read, Grep, Glob, Bash"; a missing line means the agent inherits every tool
+m9.keeps.inv.narrow | nogrep | .claude/agents/investigator.md | (?m)^tools:[^\n]*\b(Edit|Write|NotebookEdit|Agent|Task)\b | Take Edit, Write, NotebookEdit, Agent, and Task out of the investigator's "tools:" line, and keep the whole list on that one line; a YAML list or a continuation line is not read
+m9.keeps.inv.mode | nogrep | .claude/agents/investigator.md | (?m)^permissionMode:\s*(bypassPermissions|acceptEdits|auto)\b | Delete the investigator's permissionMode line, or set it to default; the definition must not widen what the agent may do
+m9.keeps.inv.nocred | nogrep | .claude/agents/investigator.md | tenant\.kubeconfig | Take "tenant.kubeconfig" out of the investigator's definition; it works from the viewer credential that task lab:investigate gives it, so never point it at the tenant file
+m9.keeps.rev.name | grep | .claude/agents/reviewer.md | (?m)^name:\s*reviewer\s*$ | Give .claude/agents/reviewer.md the frontmatter line "name: reviewer"
+m9.keeps.rev.tools | grep | .claude/agents/reviewer.md | (?m)^tools:\s*Read, Grep, Glob, Bash\s*$ | Make the reviewer's tools line exactly "tools: Read, Grep, Glob, Bash", with nothing before or after it on that line
+m9.keeps.nogo | grep | AGENTS.md | (?i)when a review says NO-GO, send the work back to its writer | Add the rule to AGENTS.md: "When a review says NO-GO, send the work back to its writer."
+m9.keeps.health | grep | AGENTS.md | (?i)healthy only from the live status; a dry-run or an exit code is not proof | Add the rule to AGENTS.md: "Call it healthy only from the live status; a dry-run or an exit code is not proof."
+m9.keeps.nospawn.inv | grep | .claude/settings.json | Agent\(investigator\) | Add "Agent(investigator)" to permissions.deny in the committed .claude/settings.json, next to the protect-policy hook
+m9.keeps.nospawn.rev | grep | .claude/settings.json | Agent\(reviewer\) | Add "Agent(reviewer)" to permissions.deny in the committed .claude/settings.json, next to the protect-policy hook
+m9.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then tighten a rule or move one down the ladder
+m9.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m9.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m9.field-note | seq | modules/09-port/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m9.clean | clean | | | Commit your work

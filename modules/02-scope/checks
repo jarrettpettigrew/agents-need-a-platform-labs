@@ -1,0 +1,12 @@
+# id | kind | path | args | hint
+m2.tangle-probe | grep | modules/02-scope/work/tangle.txt | tenant/app\.tf | tangle.txt should list tenant/app.tf; run step 1 again and save git status plus git diff --stat
+m2.tangle-service | grep | modules/02-scope/work/tangle.txt | tenant/service\.tf | tangle.txt should list tenant/service.tf; run `git add -N tenant/service.tf` before git diff --stat
+m2.probe-landed | git | tenant/app.tf | landed readiness_probe | The probe must land on main as one squash commit that touches only tenant/app.tf
+m2.service-landed | git | tenant/service.tf | landed kubernetes_service | The Service must land on main as one squash commit that touches only tenant/service.tf
+m2.branches | git | | nobranch wt/ | A wt/ branch is left; after landing it, `git branch -D wt/<name>`
+m2.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m2.probe-live | live | | get deployment hello -n team-hello => {.spec.template.spec.containers[*].readinessProbe} nonempty | The live hello deployment has no readinessProbe; from main run `task tenant:apply`
+m2.service-live | live | | get service -n team-hello => {.items[*].metadata.name} nonempty | No Service in team-hello; from main run `task tenant:apply`. If this says error on an old cluster, run `task lab:up` again
+m2.scope | grep | AGENTS.md | (?i)worktree | AGENTS.md needs a ## Scope section that mentions worktrees
+m2.field-note | seq | modules/02-scope/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, and Guard in that order
+m2.clean | clean | | | Commit your work

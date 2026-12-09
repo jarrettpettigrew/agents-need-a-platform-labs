@@ -1,0 +1,23 @@
+# id | kind | path | args | hint
+m4.format | file | docs/report-format.md | | Write docs/report-format.md: the status line, the three sections, the receipt form, and the word cap
+m4.receipt | grep | docs/report-format.md | -> exit | docs/report-format.md needs an example receipt line written with -> exit <n>
+m4.pointer | grep | AGENTS.md | docs/report-format\.md | AGENTS.md needs one pointer line naming docs/report-format.md
+m4.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then trim as in Module 3
+m4.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m4.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The probe-then-ask rule must survive
+m4.keeps.recipe | grep | AGENTS.md | dry-run=server | The server dry-run recipe must survive
+m4.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m4.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive
+m4.deterministic | nogrep | tools/check-report | (?i)\b(claude|anthropic|openai|gemini|codex|agy|curl)\b | tools/check-report names a model or a network tool; the checker must be plain code that calls neither
+m4.good.done | run | tools/check-report | modules/04-compress/fixtures/good-done.md => 0 | The checker rejected good-done.md; a well-formed DONE report must exit 0, so fix tools/check-report
+m4.good.partial | run | tools/check-report | modules/04-compress/fixtures/good-partial.md => 0 | The checker rejected good-partial.md; a well-formed PARTIAL report with an Open: item must exit 0
+m4.bad.narrative | run | tools/check-report | modules/04-compress/fixtures/narrative.md => 1 | The checker accepted narrative.md; a report with no status line and no sections must exit 1
+m4.bad.noexit | run | tools/check-report | modules/04-compress/fixtures/no-exit.md => 1 | The checker accepted no-exit.md; a receipt line without -> exit <n> must exit 1
+m4.bad.overcap | run | tools/check-report | modules/04-compress/fixtures/over-cap.md => 1 | The checker accepted over-cap.md; more than 120 words outside receipt lines must exit 1
+m4.bad.status | run | tools/check-report | modules/04-compress/fixtures/bad-status.md => 1 | The checker accepted bad-status.md; line 1 must be exactly DONE, PARTIAL, or BLOCKED
+m4.bad.nochecks | run | tools/check-report | modules/04-compress/fixtures/no-checks.md => 1 | The checker accepted no-checks.md; a report without a Checks run: section must exit 1
+m4.own | run | tools/check-report | modules/04-compress/work/report.md => 0 | Your own report breaks the format; run tools/check-report on it and fix the report, never the checker
+m4.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m4.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m4.field-note | seq | modules/04-compress/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m4.clean | clean | | | Commit your work

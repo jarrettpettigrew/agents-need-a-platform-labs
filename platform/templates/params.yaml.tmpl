@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${params}
+  namespace: ${system_ns}
+  labels:
+    labs.role: params
+data:
+  registryPrefix: ${registry_prefix}
+  labelKey: ${label_key}
+  allowedCostCenters: ${cost_centers}

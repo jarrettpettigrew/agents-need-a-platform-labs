@@ -1,0 +1,28 @@
+# id | kind | path | args | hint
+m7.inv.name | grep | .claude/agents/investigator.md | (?m)^name:\s*investigator\s*$ | Give .claude/agents/investigator.md the frontmatter line "name: investigator"
+m7.inv.tools | grep | .claude/agents/investigator.md | (?m)^tools:[ \t]*[A-Za-z][^\n]*$ | Add one line to the investigator's frontmatter that lists its tools, such as "tools: Read, Grep, Glob, Bash"; a missing line means the agent inherits every tool
+m7.inv.narrow | nogrep | .claude/agents/investigator.md | (?m)^tools:[^\n]*\b(Edit|Write|NotebookEdit|Agent|Task)\b | Take Edit, Write, NotebookEdit, Agent, and Task out of the investigator's "tools:" line, and keep the whole list on that one line; a YAML list or a continuation line is not read
+m7.inv.mode | nogrep | .claude/agents/investigator.md | (?m)^permissionMode:\s*(bypassPermissions|acceptEdits|auto)\b | Delete the investigator's permissionMode line, or set it to default; the definition must not widen what the agent may do
+m7.inv.nocred | nogrep | .claude/agents/investigator.md | tenant\.kubeconfig | Take "tenant.kubeconfig" out of the investigator's definition; it works from the viewer credential that task lab:investigate gives it, so never point it at the tenant file
+m7.rev.name | grep | .claude/agents/reviewer.md | (?m)^name:\s*reviewer\s*$ | Give .claude/agents/reviewer.md the frontmatter line "name: reviewer"
+m7.rev.tools | grep | .claude/agents/reviewer.md | (?m)^tools:\s*Read, Grep, Glob, Bash\s*$ | Make the reviewer's tools line exactly "tools: Read, Grep, Glob, Bash", with nothing before or after it on that line
+m7.rule.nogo | grep | AGENTS.md | (?i)when a review says NO-GO, send the work back to its writer | Add the rule to AGENTS.md: "When a review says NO-GO, send the work back to its writer."
+m7.reviewed | git | | reviewed 1 | Land one change on main as a squash commit whose message has the line "Reviewed: GO <40-hex sha>", where the sha is the reviewed wt/ branch tip; after a rebase, review again at the new sha, then land
+m7.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then tighten a rule or move one down the ladder
+m7.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m7.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The headline rule "Rule: probe, then ask." must stay in AGENTS.md
+m7.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive in AGENTS.md
+m7.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m7.keeps.recipe | grep | .claude/rules/tenant.md ;; docs/tenant-probe.md | dry-run=server | The server dry-run recipe must stay in .claude/rules/tenant.md, or in docs/tenant-probe.md after Module 9
+m7.keeps.report | grep | AGENTS.md | docs/report-format\.md | The report-format pointer line must stay in AGENTS.md
+m7.keeps.hook | seq | .claude/settings.json | PreToolUse ;; protect-policy | Keep .claude/hooks/protect-policy registered in the committed .claude/settings.json as a PreToolUse hook
+m7.keeps.recommend | grep | AGENTS.md | (?i)recommendation and the right way | Keep the rule in AGENTS.md: "When you ask me to approve, give a Recommendation and the Right Way."
+m7.keeps.approved | grep | AGENTS.md | (?i)apply only the plan I approved | Keep the rule in AGENTS.md: "Apply only the plan I approved; bring any new plan back to me for approval."
+m7.keeps.wired | seq | Taskfile.yaml | tenant:apply: ;; (?m)^\s*-\s*(cmd:\s*)?tools/apply-gate tenant/tfplan\s*$ ;; (?m)tofu -chdir=tenant apply -input=false tfplan\s*$ | In tenant:apply, keep the line "- tools/apply-gate tenant/tfplan" first, then "tofu -chdir=tenant apply -input=false tfplan", each as its own command, with no "|| true" and not commented out
+m7.keeps.approve | seq | Taskfile.yaml | tenant:approve: ;; show ;; /dev/tty | Restore the course's tenant:approve task in Taskfile.yaml; it shows the plan and reads yes from /dev/tty
+m7.keeps.noautoapprove | nogrep | Taskfile.yaml | -auto-approve | Remove -auto-approve from Taskfile.yaml; a saved plan applies without a prompt, so the flag only misleads
+m7.keeps.noignore | nogrep | Taskfile.yaml | ignore_error | Remove ignore_error from Taskfile.yaml; a failed gate must stop the task
+m7.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m7.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m7.field-note | seq | modules/07-isolate/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m7.clean | clean | | | Commit your work

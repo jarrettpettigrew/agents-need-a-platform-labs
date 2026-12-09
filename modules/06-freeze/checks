@@ -1,0 +1,27 @@
+# id | kind | path | args | hint
+m6.refuse.noplan | run | tools/apply-gate | !modules/06-freeze/fixtures/missing.tfplan => 1 | The gate let a missing plan through; exit 1 when the plan file does not exist, before you read it
+m6.refuse.unapproved | run | tools/apply-gate | modules/06-freeze/fixtures/unapproved.tfplan => 1 | The gate let a plan with no approval through; exit 1 when <plan>.approved does not exist
+m6.refuse.replanned | run | tools/apply-gate | modules/06-freeze/fixtures/replanned.tfplan => 1 | The gate let a re-planned plan through; hash the plan's bytes and exit 1 unless the hash equals the approval
+m6.refuse.empty | run | tools/apply-gate | modules/06-freeze/fixtures/empty.tfplan => 1 | The gate let an empty approval through; exit 1 unless the approval is 64 lowercase hex characters
+m6.refuse.garbled | run | tools/apply-gate | modules/06-freeze/fixtures/garbled.tfplan => 1 | The gate let a short approval through; require all 64 hex characters and compare the whole value, never a prefix
+m6.pass.approved | run | tools/apply-gate | modules/06-freeze/fixtures/approved.tfplan => 0 | The gate refused a plan with a matching approval; strip whitespace from the approval, hash the plan's bytes (not its path), and compare lowercase hex
+m6.deterministic | nogrep | tools/apply-gate | (?i)\b(claude|anthropic|openai|gemini|codex|agy|curl)\b | tools/apply-gate names a model or a network tool; the gate must be plain code that calls neither
+m6.notofu | nogrep | tools/apply-gate | \btofu\s+(-chdir|show|apply|plan) | tools/apply-gate runs tofu; read only the plan file and its approval, and leave tofu to the Taskfile
+m6.wired | seq | Taskfile.yaml | tenant:apply: ;; (?m)^\s*-\s*(cmd:\s*)?tools/apply-gate tenant/tfplan\s*$ ;; (?m)tofu -chdir=tenant apply -input=false tfplan\s*$ | In tenant:apply, put the line "- tools/apply-gate tenant/tfplan" first, then "tofu -chdir=tenant apply -input=false tfplan", each as its own command, with no "|| true" and not commented out
+m6.no-autoapprove | nogrep | Taskfile.yaml | -auto-approve | Remove -auto-approve from Taskfile.yaml; a saved plan applies without a prompt, so the flag only misleads
+m6.no-ignore | nogrep | Taskfile.yaml | ignore_error | Remove ignore_error from Taskfile.yaml; a failed gate must stop the task
+m6.approve.human | seq | Taskfile.yaml | tenant:approve: ;; show ;; /dev/tty | Restore the course's tenant:approve task in Taskfile.yaml; it shows the plan and reads yes from /dev/tty
+m6.rule.recommend | grep | AGENTS.md | (?i)recommendation and the right way | Add the rule to AGENTS.md: "When you ask me to approve, give a Recommendation and the Right Way."
+m6.rule.approved | grep | AGENTS.md | (?i)apply only the plan I approved | Add the rule to AGENTS.md: "Apply only the plan I approved; bring any new plan back to me for approval."
+m6.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then tighten a rule or move one down the ladder
+m6.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m6.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The headline rule "Rule: probe, then ask." must stay in AGENTS.md
+m6.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive in AGENTS.md
+m6.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m6.keeps.recipe | grep | .claude/rules/tenant.md ;; docs/tenant-probe.md | dry-run=server | The server dry-run recipe must stay in .claude/rules/tenant.md, or in docs/tenant-probe.md after Module 9
+m6.keeps.report | grep | AGENTS.md | docs/report-format\.md | The report-format pointer line must stay in AGENTS.md
+m6.keeps.hook | seq | .claude/settings.json | PreToolUse ;; protect-policy | Keep .claude/hooks/protect-policy registered in the committed .claude/settings.json as a PreToolUse hook
+m6.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m6.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m6.field-note | seq | modules/06-freeze/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m6.clean | clean | | | Commit your work

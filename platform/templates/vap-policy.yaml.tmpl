@@ -1,0 +1,24 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: ${policy}
+  labels:
+    labs.role: policy
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: v1
+    kind: ConfigMap
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  validations:
+    - expression: "object.spec.template.spec.containers.all(c, c.image.startsWith(params.data.registryPrefix + '/'))"
+      messageExpression: "'rule registry: every container image must start with ' + params.data.registryPrefix + '/'"
+      reason: Invalid
+    - expression: "has(object.spec.template.metadata.labels) && params.data.labelKey in object.spec.template.metadata.labels && object.spec.template.metadata.labels[params.data.labelKey] in params.data.allowedCostCenters.split(',')"
+      messageExpression: "'rule cost-center: pod template label ' + params.data.labelKey + ' must be one of ' + params.data.allowedCostCenters"
+      reason: Invalid

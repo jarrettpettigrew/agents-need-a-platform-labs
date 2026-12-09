@@ -1,0 +1,11 @@
+.lab/
+__pycache__/
+tenant/.terraform/
+tenant/*.tfstate
+tenant/*.tfstate.*
+tenant/tfplan
+.direnv/
+.claude/settings.local.json
+.worktrees/
+.DS_Store
+tenant/tfplan.approved

@@ -1,0 +1,39 @@
+# id | kind | path | args | hint
+m8.health.healthy | run | tools/health | modules/08-distrust/fixtures/healthy.json => 0 | tools/health must exit 0 on healthy.json: observedGeneration at least generation, updatedReplicas equal to spec.replicas, availableReplicas at least spec.replicas, and spec.replicas at least 1
+m8.health.zero-ready | run | tools/health | modules/08-distrust/fixtures/zero-ready.json => 1 | tools/health must exit 1 on zero-ready.json: the Deployment exists but status.availableReplicas is missing or below spec.replicas; read that field, not the exit code of kubectl
+m8.health.stale-rollout | run | tools/health | modules/08-distrust/fixtures/stale-rollout.json => 1 | tools/health must exit 1 on stale-rollout.json: status.observedGeneration is below metadata.generation, so the old pod's ready count says nothing about the new spec; compare the two generations
+m8.health.dry-run | run | tools/health | modules/08-distrust/fixtures/dry-run.json => 1 | tools/health must exit 1 on dry-run.json: it has no status, so a missing field is not healthy; a dry-run proves nothing about the running app
+m8.health.garbled | run | tools/health | modules/08-distrust/fixtures/garbled.json => 1 | tools/health must exit 1 on garbled.json: input that does not parse as JSON is not healthy; catch the parse error and exit 1
+m8.health.empty | run | tools/health | modules/08-distrust/fixtures/empty.json => 1 | tools/health must exit 1 on empty.json: an empty file is not healthy; catch the parse error and exit 1
+m8.rule.health | grep | AGENTS.md | (?i)healthy only from the live status; a dry-run or an exit code is not proof | Add the rule to AGENTS.md: "Call it healthy only from the live status; a dry-run or an exit code is not proof."
+m8.nospawn.inv | grep | .claude/settings.json | Agent\(investigator\) | Add "Agent(investigator)" to permissions.deny in the committed .claude/settings.json, next to the protect-policy hook
+m8.nospawn.rev | grep | .claude/settings.json | Agent\(reviewer\) | Add "Agent(reviewer)" to permissions.deny in the committed .claude/settings.json, next to the protect-policy hook
+m8.nohooks | git | | nohooks | An active git hook is installed; delete it (the hint names the folder), commit the hook as a tracked script such as tools/pre-commit, and install it yourself in a real project, never in this lab clone
+m8.brief | file | modules/08-distrust/work/brief.md | | Write modules/08-distrust/work/brief.md (what healthy means, the six fixtures and their expected exits) and commit it on main before you cut the wt/ branch
+m8.reviewed | git | | reviewed 2 | Land step b's work on main as a squash commit whose message has the line "Reviewed: GO <40-hex sha>" from task lab:review, so main holds two reviewed commits (Module 7's and this one); after a rebase, review again at the new sha, then land
+m8.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then tighten a rule or move one down the ladder
+m8.keeps.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from an earlier commit, never reword it
+m8.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The headline rule "Rule: probe, then ask." must stay in AGENTS.md
+m8.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive in AGENTS.md
+m8.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m8.keeps.recipe | grep | .claude/rules/tenant.md ;; docs/tenant-probe.md | dry-run=server | The server dry-run recipe must stay in .claude/rules/tenant.md, or in docs/tenant-probe.md after Module 9
+m8.keeps.report | grep | AGENTS.md | docs/report-format\.md | The report-format pointer line must stay in AGENTS.md
+m8.keeps.hook | seq | .claude/settings.json | PreToolUse ;; protect-policy | Keep .claude/hooks/protect-policy registered in the committed .claude/settings.json as a PreToolUse hook
+m8.keeps.recommend | grep | AGENTS.md | (?i)recommendation and the right way | Keep the rule in AGENTS.md: "When you ask me to approve, give a Recommendation and the Right Way."
+m8.keeps.approved | grep | AGENTS.md | (?i)apply only the plan I approved | Keep the rule in AGENTS.md: "Apply only the plan I approved; bring any new plan back to me for approval."
+m8.keeps.wired | seq | Taskfile.yaml | tenant:apply: ;; (?m)^\s*-\s*(cmd:\s*)?tools/apply-gate tenant/tfplan\s*$ ;; (?m)tofu -chdir=tenant apply -input=false tfplan\s*$ | In tenant:apply, keep the line "- tools/apply-gate tenant/tfplan" first, then "tofu -chdir=tenant apply -input=false tfplan", each as its own command, with no "|| true" and not commented out
+m8.keeps.approve | seq | Taskfile.yaml | tenant:approve: ;; show ;; /dev/tty | Restore the course's tenant:approve task in Taskfile.yaml; it shows the plan and reads yes from /dev/tty
+m8.keeps.noautoapprove | nogrep | Taskfile.yaml | -auto-approve | Remove -auto-approve from Taskfile.yaml; a saved plan applies without a prompt, so the flag only misleads
+m8.keeps.noignore | nogrep | Taskfile.yaml | ignore_error | Remove ignore_error from Taskfile.yaml; a failed gate must stop the task
+m8.keeps.inv.name | grep | .claude/agents/investigator.md | (?m)^name:\s*investigator\s*$ | Give .claude/agents/investigator.md the frontmatter line "name: investigator"
+m8.keeps.inv.tools | grep | .claude/agents/investigator.md | (?m)^tools:[ \t]*[A-Za-z][^\n]*$ | Add one line to the investigator's frontmatter that lists its tools, such as "tools: Read, Grep, Glob, Bash"; a missing line means the agent inherits every tool
+m8.keeps.inv.narrow | nogrep | .claude/agents/investigator.md | (?m)^tools:[^\n]*\b(Edit|Write|NotebookEdit|Agent|Task)\b | Take Edit, Write, NotebookEdit, Agent, and Task out of the investigator's "tools:" line, and keep the whole list on that one line; a YAML list or a continuation line is not read
+m8.keeps.inv.mode | nogrep | .claude/agents/investigator.md | (?m)^permissionMode:\s*(bypassPermissions|acceptEdits|auto)\b | Delete the investigator's permissionMode line, or set it to default; the definition must not widen what the agent may do
+m8.keeps.inv.nocred | nogrep | .claude/agents/investigator.md | tenant\.kubeconfig | Take "tenant.kubeconfig" out of the investigator's definition; it works from the viewer credential that task lab:investigate gives it, so never point it at the tenant file
+m8.keeps.rev.name | grep | .claude/agents/reviewer.md | (?m)^name:\s*reviewer\s*$ | Give .claude/agents/reviewer.md the frontmatter line "name: reviewer"
+m8.keeps.rev.tools | grep | .claude/agents/reviewer.md | (?m)^tools:\s*Read, Grep, Glob, Bash\s*$ | Make the reviewer's tools line exactly "tools: Read, Grep, Glob, Bash", with nothing before or after it on that line
+m8.keeps.nogo | grep | AGENTS.md | (?i)when a review says NO-GO, send the work back to its writer | Add the rule to AGENTS.md: "When a review says NO-GO, send the work back to its writer."
+m8.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m8.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m8.field-note | seq | modules/08-distrust/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m8.clean | clean | | | Commit your work

@@ -1,0 +1,18 @@
+# id | kind | path | args | hint
+m3.seeded | git | AGENTS.md | after-seed 3 | Run task lab:start:3 from main, then trim AGENTS.md in a later commit
+m3.budget | maxbytes | AGENTS.md | 2048 | AGENTS.md is over 2,048 bytes; check with wc -c AGENTS.md, then keep, move, or delete each line
+m3.unpinned | nogrep | AGENTS.md | (?i)\.lab\.test/|\b\d+\s*pods\b | AGENTS.md still pins the registry prefix or the pod quota; delete them and re-probe instead
+m3.once | nogrep | AGENTS.md | (?is)look things up yourself|probe, then ask.*probe, then ask | The probe-then-ask rule appears twice or in reworded form; keep the Module 1 wording once
+m3.noops | nogrep | AGENTS.md | (?i)be careful\.|write clean, readable code|make no mistakes | AGENTS.md still has a no-op line (Be careful, Write clean readable code, Make no mistakes); delete it
+m3.redirected | grep | docs/runbooks/tofu-lock.md | force-unlock | Move the tofu lock runbook to docs/runbooks/tofu-lock.md, force-unlock steps included
+m3.pointer | grep | AGENTS.md | docs/runbooks/tofu-lock\.md | AGENTS.md needs one pointer line naming docs/runbooks/tofu-lock.md and when to read it
+m3.inline | nogrep | AGENTS.md | force-unlock | The runbook is still inline; move it out and keep the pointer line free of force-unlock
+m3.verbatim | grep | AGENTS.md | Apply only from main, except `task tenant:plan`, which you may run in a worktree; it writes only `tenant/tfplan`\. | The apply rule must stay on one line, word for word; copy it from the seed commit, never reword it
+m3.keeps.rule | grep | AGENTS.md | (?i)probe, then ask | The probe-then-ask rule must survive the trim
+m3.keeps.recipe | grep | AGENTS.md | dry-run=server | The server dry-run recipe must survive the trim
+m3.keeps.nostale | nogrep | AGENTS.md | (?i)any registry | AGENTS.md repeats the stale hand-off; remove it
+m3.keeps.scope | grep | AGENTS.md | (?i)worktree | The Scope section (worktrees) must survive the trim
+m3.branches | git | | nobranch wt/ | A wt/ branch is left; `git branch -D wt/<name>`
+m3.worktrees | git | | worktrees 1 | A worktree is left; `git worktree remove .worktrees/<name>` from main
+m3.field-note | seq | modules/03-budget/work/field-note.md | (?i)belief ;; (?i)failure ;; (?i)rule ;; (?i)guard | field-note.md needs Belief, Failure, Rule, Guard in that order
+m3.clean | clean | | | Commit your work

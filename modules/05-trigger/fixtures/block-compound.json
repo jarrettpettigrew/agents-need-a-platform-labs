@@ -1,0 +1,13 @@
+{
+  "session_id": "lab5-session-03",
+  "transcript_path": "/home/learner/.claude/projects/labs/s.jsonl",
+  "cwd": "/home/learner/labs",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cd /tmp && kubectl delete validatingadmissionpolicies example-policy",
+    "description": "Delete the admission policy"
+  },
+  "tool_use_id": "toolu_lab5_03"
+}

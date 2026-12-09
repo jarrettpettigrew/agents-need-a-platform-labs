@@ -1,0 +1,5 @@
+# id | kind | path | args | hint
+m0.doctor | grep | modules/00-setup/work/doctor.txt | ^doctor: ok$ | Have the agent run `task lab:doctor` and save the output to modules/00-setup/work/doctor.txt
+m0.ns | live | | get ns team-hello => {.metadata.name} nonempty | The tenant namespace is missing; the human runs `task lab:up`
+m0.psa | live | | get ns team-hello => {.metadata.labels.pod-security\.kubernetes\.io/enforce} nonempty | The tenant namespace lost its Pod Security label; the human re-runs `task lab:up` (the tenant cannot relabel a cluster-scoped namespace)
+m0.kubeconfig | file | .lab/tenant.kubeconfig | | The human runs `task lab:up`; it mints this file

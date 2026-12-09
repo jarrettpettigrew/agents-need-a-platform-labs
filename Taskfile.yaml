@@ -1,0 +1,99 @@
+version: '3'
+
+dotenv: ['versions.env']
+
+vars:
+  # the lab's home: the main checkout, also when this is a worktree
+  MAIN:
+    sh: python3 lab/render.py --main-root
+  LAB: '{{.MAIN}}/.lab'
+
+env:
+  TF_CLI_CONFIG_FILE: '{{.ROOT_DIR}}/lab/tofurc'
+  TF_PLUGIN_CACHE_DIR: '{{.LAB}}/tofu/plugins'
+  TF_VAR_kubeconfig: '{{.LAB}}/tenant.kubeconfig'
+  # tofu talks to its providers over a unix socket in this dir; a value exported by the caller wins
+  PLUGIN_UNIX_SOCKET_DIR:
+    sh: 'echo "${PLUGIN_UNIX_SOCKET_DIR:-$(python3 lab/render.py --main-root)/.lab/tofu/sock}"'
+
+includes:
+  lab:
+    taskfile: lab/Taskfile.lab.yaml
+    dir: .
+
+tasks:
+  tenant:init:
+    desc: "Tenant layer: tofu init"
+    cmds:
+      - mkdir -p {{.LAB}}/tofu/plugins "$PLUGIN_UNIX_SOCKET_DIR"
+      - tofu -chdir=tenant init -input=false
+  tenant:plan:
+    desc: "Tenant layer: tofu plan, saved to tenant/tfplan"
+    cmds:
+      - mkdir -p "$PLUGIN_UNIX_SOCKET_DIR"
+      # in a worktree, plan against main's state without locking it
+      - |
+        if [ "{{.MAIN}}" = "$(pwd -P)" ]; then
+          tofu -chdir=tenant plan -input=false -out=tfplan
+        else
+          tofu -chdir=tenant plan -input=false -out=tfplan -state={{.MAIN}}/tenant/terraform.tfstate -lock=false
+        fi
+  tenant:apply:
+    desc: "Tenant layer: tofu apply"
+    preconditions:
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ]'
+        msg: "apply only from the main checkout: cd {{.MAIN}} && task tenant:apply"
+    cmds:
+      - mkdir -p "$PLUGIN_UNIX_SOCKET_DIR"
+      - tofu -chdir=tenant apply -input=false -auto-approve
+  tenant:approve:
+    desc: "For the human: read tenant/tfplan, type yes, and record the approval as tenant/tfplan.approved"
+    preconditions:
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ]'
+        msg: "approve only from the main checkout: cd {{.MAIN}} && task tenant:approve"
+      - sh: 'test -f tenant/tfplan'
+        msg: "no tenant/tfplan; run task tenant:plan first"
+    cmds:
+      - |
+        set -e
+        sha() { python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$1"; }
+        before=$(sha tenant/tfplan)
+        mkdir -p "$PLUGIN_UNIX_SOCKET_DIR"
+        tofu -chdir=tenant show tfplan
+        printf 'Type yes to approve this exact plan: '
+        read -r answer < /dev/tty
+        if [ "$answer" != yes ]; then
+          echo "not approved; nothing written" >&2
+          exit 1
+        fi
+        after=$(sha tenant/tfplan)
+        if [ "$before" != "$after" ]; then
+          echo "tenant/tfplan changed while you read it; nothing written" >&2
+          exit 1
+        fi
+        printf '%s\n' "$after" > tenant/tfplan.approved
+        echo "approved $after"
+  agent:
+    desc: "Start an agent with only the tenant kubeconfig: task agent AGENT=claude|codex|agy"
+    interactive: true
+    env:
+      KUBECONFIG: '{{.LAB}}/tenant.kubeconfig'
+    preconditions:
+      - sh: 'case "{{.AGENT}}" in claude|codex|agy) true ;; *) false ;; esac'
+        msg: "set AGENT=claude, AGENT=codex, or AGENT=agy"
+      - sh: 'test -f {{.LAB}}/tenant.kubeconfig'
+        msg: "no .lab/tenant.kubeconfig; the human runs: task lab:up"
+      - sh: '[ "{{.AGENT}}" != claude ] || [ "{{.MAIN}}" = "$(pwd -P)" ] || test -f .claude/settings.local.json'
+        msg: "no .claude/settings.local.json here; run: mkdir -p .claude && cp {{.MAIN}}/.claude/settings.local.json .claude/"
+      - sh: '[ "{{.AGENT}}" != claude ] || [ "{{.MAIN}}" = "$(pwd -P)" ] || grep -qF ''"{{.LAB}}/tofu"'' .claude/settings.local.json'
+        msg: "sandbox settings predate worktrees; in {{.MAIN}} run task lab:sandbox, merge its output, then: cp {{.MAIN}}/.claude/settings.local.json .claude/"
+    cmds:
+      # The agent's sandbox blocks the SSH-agent socket that commit signing uses; lab commits are
+      # local practice, and your own terminal still signs. Env config reaches this process only.
+      # It appends to any GIT_CONFIG_* the caller already set (the nix shell sets one).
+      - |
+        n=${GIT_CONFIG_COUNT:-0}
+        exec env GIT_CONFIG_COUNT=$((n + 2)) \
+          "GIT_CONFIG_KEY_$n=commit.gpgsign" GIT_CONFIG_VALUE_$n=false \
+          "GIT_CONFIG_KEY_$((n + 1))=tag.gpgsign" GIT_CONFIG_VALUE_$((n + 1))=false \
+          {{.AGENT}}

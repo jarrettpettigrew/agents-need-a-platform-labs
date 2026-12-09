@@ -1,0 +1,35 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: ${binding}
+  labels:
+    labs.role: binding
+spec:
+  policyName: ${policy}
+  paramRef:
+    name: ${params}
+    namespace: ${system_ns}
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        ${selector_key}: ${selector_value}
+  validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: ${decoy_binding}
+  labels:
+    labs.role: decoy
+spec:
+  policyName: ${policy}
+  paramRef:
+    name: ${params}
+    namespace: ${system_ns}
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        ${selector_key}: ${decoy_value}
+  validationActions: [Warn]

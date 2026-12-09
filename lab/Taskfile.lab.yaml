@@ -1,0 +1,81 @@
+version: '3'
+
+tasks:
+  up:
+    desc: "Platform team (the human), once: create the cluster, apply the platform layer, and mint kubeconfigs"
+    vars:
+      MAIN:
+        sh: python3 lab/render.py --main-root
+    preconditions:
+      - sh: '[ "$(python3 lab/render.py --main-root)" = "$(pwd -P)" ]'
+        msg: "run lab:up from the main checkout: cd {{.MAIN}} && task lab:up"
+    cmds:
+      - bash lab/up.sh
+  down:
+    desc: Delete the cluster
+    cmds:
+      - bash lab/down.sh
+  doctor:
+    desc: "Check tools, runtime, and cluster reach. Run it from inside your agent."
+    cmds:
+      - bash lab/doctor.sh
+  sandbox:
+    desc: "Print the Claude Code settings for this clone (merge into .claude/settings.local.json)"
+    cmds:
+      - python3 lab/sandbox.py
+  investigate:
+    desc: "Start the read-only investigator in its own process (viewer credential only)"
+    interactive: true
+    preconditions:
+      - sh: 'test -f {{.LAB}}/viewer.kubeconfig'
+        msg: "no .lab/viewer.kubeconfig; the human re-runs task lab:up"
+      - sh: 'test -f .claude/agents/investigator.md'
+        msg: "no .claude/agents/investigator.md; write the investigator's definition there first"
+      - sh: '[ "$(kubectl --kubeconfig {{.LAB}}/viewer.kubeconfig auth can-i create deployments -n "$TENANT_NS" 2>/dev/null)" = no ]'
+        msg: "the viewer kubeconfig can create deployments or cannot reach the cluster; the human re-runs task lab:up"
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ] || test -f .claude/settings.local.json'
+        msg: "no .claude/settings.local.json here; run: mkdir -p .claude && cp {{.MAIN}}/.claude/settings.local.json .claude/"
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ] || grep -qF ''"{{.LAB}}/tofu"'' .claude/settings.local.json'
+        msg: "sandbox settings predate worktrees; in {{.MAIN}} run task lab:sandbox, merge its output, then: cp {{.MAIN}}/.claude/settings.local.json .claude/"
+    cmds:
+      - exec env -u TF_VAR_kubeconfig KUBECONFIG={{.LAB}}/viewer.kubeconfig claude --agent investigator --settings "$(python3 lab/sandbox.py --investigator)"
+  review:
+    desc: "Start the fresh reviewer in its own process, with no cluster credential: task lab:review BRIEF=<path> SHA=<sha>"
+    interactive: true
+    env:
+      REVIEW_BRIEF: '{{.BRIEF}}'
+      REVIEW_SHA: '{{.SHA}}'
+    preconditions:
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ] || test -f .claude/settings.local.json'
+        msg: "no .claude/settings.local.json here; run: mkdir -p .claude && cp {{.MAIN}}/.claude/settings.local.json .claude/"
+      - sh: '[ "{{.MAIN}}" = "$(pwd -P)" ] || grep -qF ''"{{.LAB}}/tofu"'' .claude/settings.local.json'
+        msg: "sandbox settings predate worktrees; in {{.MAIN}} run task lab:sandbox, merge its output, then: cp {{.MAIN}}/.claude/settings.local.json .claude/"
+    cmds:
+      - exec python3 lab/review.py "$REVIEW_BRIEF" "$REVIEW_SHA"
+  floors:
+    desc: Check the tool floors from versions.env
+    cmds:
+      - bash lab/floors.sh
+  reveal:
+    desc: "Platform team only: show your team's cost-center (terminal only)"
+    interactive: true
+    cmds:
+      - python3 lab/render.py --human-line
+  facts:
+    desc: "Platform team only: task lab:facts -- <key> (e.g. policy)"
+    cmds:
+      - python3 lab/render.py --facts {{.CLI_ARGS}}
+  'verify:*':
+    desc: "Verify module N: task lab:verify:1"
+    cmds:
+      - python3 verify/verify.py {{index .MATCH 0}}
+  'start:*':
+    desc: "Seed module N's starting files as one commit on main"
+    cmds:
+      - python3 lab/start.py {{index .MATCH 0}}
+  selftest:
+    desc: Run the verifier's and the renderer's own tests, plus a shell syntax check
+    cmds:
+      - python3 -m unittest discover -s verify -v
+      - python3 -m unittest discover -s lab -v
+      - bash -n lab/up.sh lab/doctor.sh lab/floors.sh lab/runtime.sh lab/mint-kubeconfig.sh lab/down.sh modules/01-pull/narrow-view.sh

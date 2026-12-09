@@ -1,0 +1,2 @@
+# Providers come from the registry; no host-level mirror or ~/.terraform.d config.
+provider_installation { direct {} }
