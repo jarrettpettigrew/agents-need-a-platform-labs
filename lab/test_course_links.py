@@ -61,7 +61,8 @@ PREFIX = r"(?:(?:https?:)?//|git@)?(?:www\.)?"
 OLD_ADDRESSES = re.compile(
     PREFIX
     + r"(?:github\.com[:/]jarrettpettigrew/agents-need-a-platform(?:/(?:blob|tree)/|\.git)"
-    r"|jarrettpettigrew\.github\.io/agents-need-a-platform(?!-))",
+    r"|jarrettpettigrew\.github\.io/agents-need-a-platform(?!-)"
+    r"|anap\.jarrettpettigrew\.com)",
     re.I,
 )
 
@@ -116,13 +117,14 @@ def curriculum_dir():
 
 
 class RawAddresses(unittest.TestCase):
-    URL = "https://anap.jarrettpettigrew.com"
+    URL = "https://agentsneedaplatform.com"
 
     def lines(self, text):
         return address_lines(text, self.URL)
 
 
-COURSE = "anap.jarrettpettigrew.com/modules/01-pull/"
+COURSE = "agentsneedaplatform.com/modules/01-pull/"
+RETIRED = "anap.jarrettpettigrew.com/modules/01-pull/"
 OLD = "github.com/jarrettpettigrew/agents-need-a-platform/blob/main/a.md"
 OLD_PAGES = "jarrettpettigrew.github.io/agents-need-a-platform/x/"
 OLD_CLONE = "github.com/jarrettpettigrew/agents-need-a-platform.git"
@@ -135,20 +137,25 @@ SPELLINGS = {
     "course_http": "http://" + COURSE,
     "course_https": "https://" + COURSE,
     "course_www": "www." + COURSE,
-    "course_mixed_case": "HtTpS://ANAP.JarrettPettigrew.COM/Modules/",
-    "course_percent_letter": "https://%61nap.jarrettpettigrew.%63om/modules/",
-    "course_percent_letter_upper_hex": "https://anap.jarrettpettigrew.%63%6Fm/modules/",
-    "course_double_encoded": "https://%2561nap.jarrettpettigrew.com/modules/",
-    "course_entity_hex": "https://&#x61;nap.jarrettpettigrew.com/modules/",
-    "course_entity_decimal": "https://&#97;nap.jarrettpettigrew.com/modules/",
-    "course_entity_amp_form": "https://&amp;#x61;nap.jarrettpettigrew.com/modules/",
-    "course_trailing_period": "See https://anap.jarrettpettigrew.com/modules/.",
-    "course_line_break": "https://anap.jarrett\npettigrew.com/modules/",
-    "course_line_break_after_scheme": "https:\n//anap.jarrettpettigrew.com/modules/",
-    "course_backslash_escapes": "https://anap\\.jarrettpettigrew\\.com/modules/",
-    "course_zero_width": "https://anap.jarrett\N{ZERO WIDTH SPACE}pettigrew.com/modules/",
-    "course_zero_width_joiner_bom": "https://anap.\N{ZERO WIDTH JOINER}\N{ZERO WIDTH NO-BREAK SPACE}jarrettpettigrew.com/modules/",
-    "course_soft_hyphen": "https://anap.jarrett\N{SOFT HYPHEN}pettigrew.com/modules/",
+    "course_mixed_case": "HtTpS://AgentsNeedAPlatform.COM/Modules/",
+    "course_percent_letter": "https://%61gentsneedaplatform.%63om/modules/",
+    "course_percent_letter_upper_hex": "https://agentsneedaplatform.%63%6Fm/modules/",
+    "course_double_encoded": "https://%2561gentsneedaplatform.com/modules/",
+    "course_entity_hex": "https://&#x61;gentsneedaplatform.com/modules/",
+    "course_entity_decimal": "https://&#97;gentsneedaplatform.com/modules/",
+    "course_entity_amp_form": "https://&amp;#x61;gentsneedaplatform.com/modules/",
+    "course_trailing_period": "See https://agentsneedaplatform.com/modules/.",
+    "course_line_break": "https://agentsneed\naplatform.com/modules/",
+    "course_line_break_after_scheme": "https:\n//agentsneedaplatform.com/modules/",
+    "course_backslash_escapes": "https://agentsneedaplatform\\.com/modules/",
+    "course_zero_width": "https://agentsneed\N{ZERO WIDTH SPACE}aplatform.com/modules/",
+    "course_zero_width_joiner_bom": "https://agentsneed\N{ZERO WIDTH JOINER}\N{ZERO WIDTH NO-BREAK SPACE}aplatform.com/modules/",
+    "course_soft_hyphen": "https://agentsneed\N{SOFT HYPHEN}aplatform.com/modules/",
+    "retired_no_scheme": RETIRED,
+    "retired_https": "https://" + RETIRED,
+    "retired_mixed_case": "HtTpS://ANAP.JarrettPettigrew.COM/Modules/",
+    "retired_percent_letter": "https://%61nap.jarrettpettigrew.%63om/modules/",
+    "retired_line_break": "https://anap.jarrett\npettigrew.com/modules/",
     "old_no_scheme": OLD,
     "old_leading_slashes": "//" + OLD,
     "old_http": "http://" + OLD,
@@ -212,18 +219,18 @@ for _name, _text in ALLOWED.items():
 
 
 class RawAddressLines(unittest.TestCase):
-    URL = "https://anap.jarrettpettigrew.com"
+    URL = "https://agentsneedaplatform.com"
 
     def test_reports_the_original_line_after_folding_earlier_text(self):
-        text = "a &amp; b\n%41\n&#x6c;abs\nsee https://anap.jarrettpettigrew.com/\n"
+        text = "a &amp; b\n%41\n&#x6c;abs\nsee https://agentsneedaplatform.com/\n"
         self.assertEqual(address_lines(text, self.URL), [4])
 
     def test_reports_each_address_once_on_its_own_line(self):
-        text = "x\nanap.jarrettpettigrew.com/a\ny\nhttps://github.com/jarrettpettigrew/agents-need-a-platform/blob/m/a\n"
+        text = "x\nagentsneedaplatform.com/a\ny\nhttps://github.com/jarrettpettigrew/agents-need-a-platform/blob/m/a\n"
         self.assertEqual(address_lines(text, self.URL), [2, 4])
 
     def test_split_address_reports_the_line_it_starts_on(self):
-        text = "x\ny\nhttps://anap.jarrettp\nettigrew.com/a\nz\n"
+        text = "x\ny\nhttps://agentsneedap\nlatform.com/a\nz\n"
         self.assertEqual(address_lines(text, self.URL), [3])
 
     def test_fold_keeps_one_offset_per_character(self):
