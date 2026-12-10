@@ -19,4 +19,6 @@ jobs:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Selftest
+        env:
+          LAB_REQUIRE_HOOK_TESTS: "1"
         run: task lab:selftest

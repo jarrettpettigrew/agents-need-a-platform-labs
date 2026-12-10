@@ -531,17 +531,64 @@ class Reviewed(Base):
         self.assertEqual(len(calls), 1)
 
 
+def _hooks_env(gcfg):
+    """os.environ without GIT_CONFIG_COUNT/KEY_n/VALUE_n (a sandbox can inject core.hooksPath that
+    way), with gcfg as the only global config and no system config."""
+    env = {k: v for k, v in os.environ.items()
+           if k != "GIT_CONFIG_COUNT" and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
+    env.update(GIT_CONFIG_GLOBAL=gcfg, GIT_CONFIG_NOSYSTEM="1")
+    return env
+
+
+_HOOKS_PROBE = []
+
+
+def hooks_path_unhonoured():
+    """None when the git on PATH reports a repo core.hooksPath as set; otherwise why not.
+
+    A git wrapper can force core.hooksPath on every call, after the tests strip the environment;
+    then every NoHooks case that plants a hook sees the forced directory instead.
+    """
+    if not _HOOKS_PROBE:
+        with tempfile.TemporaryDirectory() as d:
+            gcfg = os.path.join(d, "gitconfig")
+            open(gcfg, "w").close()
+            repo, want = os.path.join(d, "repo"), os.path.join(d, "probe-hooks")
+            env = _hooks_env(gcfg)
+
+            def g(*a):
+                return subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True, env=env)
+
+            os.mkdir(repo)
+            if g("init", "-q").returncode or g("config", "core.hooksPath", want).returncode:
+                why = "could not set core.hooksPath in a probe repo"
+            else:
+                vals = [v for v in g("config", "--type=path", "--get-all", "core.hooksPath").stdout.splitlines() if v]
+                got = vals[-1] if vals else ""
+                why = None if got and os.path.realpath(got) == os.path.realpath(want) else (
+                    "the git on PATH ignores a repo core.hooksPath (it reported %r); a wrapper forces it, "
+                    "so these cases can't run here" % got)
+        _HOOKS_PROBE.append(why)
+    return _HOOKS_PROBE[0]
+
+
 class NoHooks(Base):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        why = hooks_path_unhonoured()
+        if why:
+            if os.environ.get("LAB_REQUIRE_HOOK_TESTS") == "1":
+                raise AssertionError("LAB_REQUIRE_HOOK_TESTS=1, but " + why)
+            raise unittest.SkipTest(why)
+
     def setUp(self):
         super().setUp()
         self.aux = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.aux, True)
         self.gcfg = os.path.join(self.aux, "gitconfig")
         open(self.gcfg, "w").close()
-        # drop GIT_CONFIG_COUNT/KEY_n/VALUE_n too: a sandbox can inject core.hooksPath that way
-        self.env = {k: v for k, v in os.environ.items()
-                    if k != "GIT_CONFIG_COUNT" and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
-        self.env.update(GIT_CONFIG_GLOBAL=self.gcfg, GIT_CONFIG_NOSYSTEM="1")
+        self.env = _hooks_env(self.gcfg)
         self.git("init", "-q", "-b", "main")
         self.hooks = os.path.join(self.root, ".git", "hooks")
 
