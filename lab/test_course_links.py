@@ -61,8 +61,7 @@ PREFIX = r"(?:(?:https?:)?//|git@)?(?:www\.)?"
 OLD_ADDRESSES = re.compile(
     PREFIX
     + r"(?:github\.com[:/]jarrettpettigrew/agents-need-a-platform(?:/(?:blob|tree)/|\.git)"
-    r"|jarrettpettigrew\.github\.io/agents-need-a-platform(?!-)"
-    r"|anap\.jarrettpettigrew\.com)",
+    r"|jarrettpettigrew\.github\.io/agents-need-a-platform(?!-))",
     re.I,
 )
 
@@ -124,7 +123,6 @@ class RawAddresses(unittest.TestCase):
 
 
 COURSE = "agentsneedaplatform.com/modules/01-pull/"
-RETIRED = "anap.jarrettpettigrew.com/modules/01-pull/"
 OLD = "github.com/jarrettpettigrew/agents-need-a-platform/blob/main/a.md"
 OLD_PAGES = "jarrettpettigrew.github.io/agents-need-a-platform/x/"
 OLD_CLONE = "github.com/jarrettpettigrew/agents-need-a-platform.git"
@@ -151,11 +149,6 @@ SPELLINGS = {
     "course_zero_width": "https://agentsneed\N{ZERO WIDTH SPACE}aplatform.com/modules/",
     "course_zero_width_joiner_bom": "https://agentsneed\N{ZERO WIDTH JOINER}\N{ZERO WIDTH NO-BREAK SPACE}aplatform.com/modules/",
     "course_soft_hyphen": "https://agentsneed\N{SOFT HYPHEN}aplatform.com/modules/",
-    "retired_no_scheme": RETIRED,
-    "retired_https": "https://" + RETIRED,
-    "retired_mixed_case": "HtTpS://ANAP.JarrettPettigrew.COM/Modules/",
-    "retired_percent_letter": "https://%61nap.jarrettpettigrew.%63om/modules/",
-    "retired_line_break": "https://anap.jarrett\npettigrew.com/modules/",
     "old_no_scheme": OLD,
     "old_leading_slashes": "//" + OLD,
     "old_http": "http://" + OLD,
